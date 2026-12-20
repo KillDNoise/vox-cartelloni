@@ -1,0 +1,2 @@
+Metti qui la locandina di stasera: finche c e almeno un immagine in questa cartella, i cartelloni mostrano SOLO questa.
+Finito l evento cancellala: tornano le pubblicita normali.
