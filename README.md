@@ -13,8 +13,8 @@ Finito l'evento, cancella l'immagine (aprila, tre puntini in alto a destra, **De
 Stessa cosa nella cartella **immagini**. Girano ogni 8 secondi, al massimo 12: se sono di più si usano le più nuove.
 
 ## Da sapere
-- JPG, PNG o WEBP di qualunque misura: ci pensa il sistema. Il meglio è verticale 2:3 (1000 × 1500) oppure orizzontale 2:1 (2000 × 1000).
+- JPG, PNG, WEBP o foto dell'iPhone (HEIC), di qualunque misura, fino a 25 MB: ci pensa il sistema. Il meglio è verticale 2:3 (1000 × 1500) oppure orizzontale 2:1 (2000 × 1000).
 - Hai la stessa pubblicità nei due formati? Chiamale `nome_v.jpg` (verticale) e `nome_o.jpg` (orizzontale): ogni cartellone usa la sua.
-- Chi entra dopo 2-3 minuti la trova già; chi è già nel mondo la vede entro circa 15 minuti.
-- Nella scheda **Actions** il segno verde vuol dire fatto. Se è rosso, i cartelloni restano com'erano.
+- Chi entra dopo 2-3 minuti di solito la trova già (al massimo una decina); chi è già nel mondo la vede entro circa 15 minuti.
+- Nella scheda **Actions** il segno verde vuol dire fatto. Se è rosso, l'immagine non è stata letta e i cartelloni restano com'erano.
 - Questo archivio è pubblico: non caricare immagini che non vuoi far vedere.
