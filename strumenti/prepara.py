@@ -1,6 +1,6 @@
-"""Prepara le immagini dei cartelloni per VRChat (lo lancia GitHub da solo a ogni caricamento).
-evento/ = se c'e' almeno un'immagine, i cartelloni dei due mondi mostrano SOLO quelle.
-immagini/ = pubblicita' per tutti e due i mondi; solo-vox-hall/ e solo-vox-oculandia/ = per un mondo solo.
+"""Prepara le immagini dei cartelloni di VOX Oculandia per VRChat (lo lancia GitHub da solo a ogni caricamento).
+evento/ = se c'e' almeno un'immagine, i cartelloni mostrano SOLO quelle.
+immagini/ = pubblicita' normali, a rotazione.
 Due file nome_v.jpg e nome_o.jpg sono la stessa pubblicita' disegnata nei due formati. Da sola, ogni immagine, di qualunque misura, diventa verticale (2:3) e orizzontale (2:1): se il formato non combacia si vede intera
 su uno sfondo sfocato di se stessa. Esce una tavola unica per formato (VRChat: massimo 2048 px, una immagine ogni 5 s)."""
 import json, os, shutil, subprocess, sys, time
@@ -10,7 +10,6 @@ EXT = ('.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp')
 MAX, PAD, SLOT, SEC = 12, 8, 8, 8
 Image.MAX_IMAGE_PIXELS = 200_000_000
 GRID = [(1, 1), (2, 1), (2, 2), (3, 2), (4, 3)]                     # colonne x righe della tavola
-MONDI = {'hall': 'solo-vox-hall', 'oculandia': 'solo-vox-oculandia'}
 TAVOLE = {'v_pc': (2048, 2048, 2 / 3), 'v_quest': (1536, 1536, 2 / 3), 'o': (2048, 1024, 2.0)}
 
 
@@ -61,20 +60,19 @@ def tavola(ims, W, H, ratio, cols, rows):
 
 
 def main(out, numero):
-    shutil.rmtree(out, ignore_errors=True); ev = leggi('evento'); pagina = ''
-    for mondo, sua in MONDI.items():
-        d = f'{out}/{mondo}'; os.makedirs(d); lista = ev or leggi(sua, 'immagini'); n = len(lista); cols, rows = next(g for g in GRID if g[0] * g[1] >= max(n, 1))
-        for nome, (W, H, ratio) in TAVOLE.items():
-            if n == 0: break
-            p = f'{d}/{nome}_0.jpg'; tavola([x[3 if nome == 'o' else 2] for x in lista], W, H, ratio, cols, rows).save(p, quality=88, optimize=True)
-            for s in range(1, SLOT): shutil.copy(p, f'{d}/{nome}_{s}.jpg')   # stesso file con 8 nomi: il mondo ogni volta ne chiede uno diverso e non riceve la copia vecchia
-        json.dump(dict(v=numero, slot=numero % SLOT, n=n, cols=cols, rows=rows, sec=SEC, evento=bool(ev), nomi=[x[1] for x in lista]), open(f'{d}/cartelloni.json', 'w', encoding='utf-8'))
-        stato = "EVENTO: si vedono solo le immagini della cartella evento" if ev else f"{n} pubblicit&agrave; a rotazione" if n else "nessuna immagine: si vedono quelle di serie"
-        pagina += f'<h2>VOX {mondo.upper()}</h2><p><b>{stato}</b></p>' + (f'<img src="{mondo}/v_pc_{numero % SLOT}.jpg?{numero}"><img src="{mondo}/o_{numero % SLOT}.jpg?{numero}">' if n else '')
-        print(f'{mondo} n.{numero}: {n} pubblicita, tavola {cols}x{rows}, evento={bool(ev)}')
-    open(f'{out}/index.html', 'w', encoding='utf-8').write(f'''<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cartelloni VOX</title>
+    shutil.rmtree(out, ignore_errors=True); os.makedirs(out); ev = leggi('evento'); lista = ev or leggi('immagini')
+    n = len(lista); cols, rows = next(g for g in GRID if g[0] * g[1] >= max(n, 1))
+    for nome, (W, H, ratio) in TAVOLE.items():
+        if n == 0: break
+        p = f'{out}/{nome}_0.jpg'; tavola([x[3 if nome == 'o' else 2] for x in lista], W, H, ratio, cols, rows).save(p, quality=88, optimize=True)
+        for s in range(1, SLOT): shutil.copy(p, f'{out}/{nome}_{s}.jpg')     # stesso file con 8 nomi: il mondo ogni volta ne chiede uno diverso e non riceve la copia vecchia
+    json.dump(dict(v=numero, slot=numero % SLOT, n=n, cols=cols, rows=rows, sec=SEC, evento=bool(ev), nomi=[x[1] for x in lista]), open(f'{out}/cartelloni.json', 'w', encoding='utf-8'))
+    stato = "EVENTO: si vedono solo le immagini della cartella evento" if ev else f"{n} pubblicit&agrave; a rotazione" if n else "nessuna immagine: si vedono quelle di serie"
+    figure = f'<img src="v_pc_{numero % SLOT}.jpg?{numero}"><img src="o_{numero % SLOT}.jpg?{numero}">' if n else ''
+    open(f'{out}/index.html', 'w', encoding='utf-8').write(f'''<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cartelloni VOX Oculandia</title>
 <style>body{{background:#0c0c14;color:#eee;font:16px system-ui;max-width:900px;margin:2rem auto;padding:0 1rem}}img{{width:100%;border-radius:8px;margin:.4rem 0}}b{{color:#46e6ff}}</style>
-<h1>Cartelloni VOX</h1><p>Aggiornamento n. {numero}, {time.strftime("%d/%m/%Y %H:%M", time.gmtime())} UTC. Chi entra adesso nel mondo vede queste; chi \u00e8 gi\u00e0 dentro entro circa 15 minuti.</p>{pagina}</html>''')
+<h1>Cartelloni VOX Oculandia</h1><p><b>{stato}</b></p><p>Aggiornamento n. {numero}, {time.strftime("%d/%m/%Y %H:%M", time.gmtime())} UTC. Chi entra adesso nel mondo vede queste; chi \u00e8 gi\u00e0 dentro entro circa 15 minuti.</p>{figure}</html>''')
+    print(f'n.{numero}: {n} pubblicita, tavola {cols}x{rows}, evento={bool(ev)}')
 
 
 if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]))
